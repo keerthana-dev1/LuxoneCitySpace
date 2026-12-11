@@ -1,9 +1,15 @@
+
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import eventsBannerImg from "../../Assets/events banner.jpg";
 import "./ExploreEventsCircleLayout.css";
 
-const EXCLUDED_CATEGORY_TOKENS = new Set(["stores", "store", "play", "activity"]);
+const EXCLUDED_CATEGORY_TOKENS = new Set([
+  "stores",
+  "store",
+  "play",
+  "activity",
+]);
 
 const ExploreEventsCircleLayout = ({
   categories = [],
@@ -23,25 +29,33 @@ const ExploreEventsCircleLayout = ({
       const catName = String(item?.name || item?.kind || item?.label || "")
         .trim()
         .toLowerCase();
+
       if (!catName) return false;
+
       if (
         catName.includes("dining") ||
         catName.includes("restaurant") ||
         catName.includes("activities") ||
+        catName.includes("film") ||
         EXCLUDED_CATEGORY_TOKENS.has(catName)
       ) {
         return false;
       }
 
       const key = String(item?.kind || catName).trim().toLowerCase();
+
       if (seen.has(key)) return false;
+
       seen.add(key);
       return true;
     });
   }, [categories]);
 
   const handleCardClick = (card) => {
-    const kind = String(card.kind || card.title || card.name || "").trim().toLowerCase();
+    const kind = String(
+      card.kind || card.title || card.name || ""
+    ).trim().toLowerCase();
+
     if (onCategorySelect) {
       onCategorySelect(card);
       return;
@@ -50,11 +64,13 @@ const ExploreEventsCircleLayout = ({
     const isCurrentlyActive =
       Boolean(kind) &&
       String(activeCategoryKey || "").trim().toLowerCase() === kind;
+
     const categoryRoute =
       card.customPath ||
       (kind === "all" || isCurrentlyActive
         ? "/events"
         : `/events?category=${encodeURIComponent(kind)}`);
+
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     navigate(categoryRoute);
   };
@@ -63,7 +79,9 @@ const ExploreEventsCircleLayout = ({
     return null;
   }
 
-  const normalizedActive = String(activeCategoryKey || "").trim().toLowerCase();
+  const normalizedActive = String(activeCategoryKey || "")
+    .trim()
+    .toLowerCase();
 
   return (
     <section
@@ -89,6 +107,7 @@ const ExploreEventsCircleLayout = ({
           {list.map((card, index) => {
             const label = card.name || card.label || card.kind || "Event";
             const key = String(card.kind || card.name || index);
+
             const isActive = Boolean(
               normalizedActive &&
                 (String(card.kind || "").trim().toLowerCase() === normalizedActive ||

@@ -1,5 +1,4 @@
-
-import { useEffect, useRef, useState, useMemo } from "react";
+﻿import { useEffect, useRef, useState, useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import CategoryArtwork from "./CategoryArtwork";
 import Eventscard from "./Eventscard";
@@ -95,7 +94,7 @@ const ARTIST_CONCERT_METADATA = {
     category: "Standup Comedy",
     location: "Yashobhoomi Convention Centre, Delhi",
     date: "Fri, 5 Feb, 7:00 PM",
-    price: "₹2,999",
+    price: "â‚¹2,999",
     rating: "0.0",
     badge: "STAR ARTIST",
   },
@@ -104,7 +103,7 @@ const ARTIST_CONCERT_METADATA = {
     category: "Bollywood Vocal",
     location: "Indira Gandhi Arena, New Delhi",
     date: "Sun, 14 Feb, 6:00 PM",
-    price: "₹1,799",
+    price: "â‚¹1,799",
     rating: "0.0",
     badge: "STAR ARTIST",
   },
@@ -113,7 +112,7 @@ const ARTIST_CONCERT_METADATA = {
     category: "World Music & Fusion",
     location: "Backyard Sports Club, Gurugram",
     date: "Sat, 21 Nov, 7:00 PM",
-    price: "₹2,499",
+    price: "â‚¹2,499",
     rating: "0.0",
     badge: "STAR ARTIST",
   },
@@ -122,7 +121,7 @@ const ARTIST_CONCERT_METADATA = {
     category: "Sufi & Bollywood",
     location: "The Piano Man | Eldeco Centre, New Delhi",
     date: `${getUpcomingDateDisplay(4)}, 8:00 PM`,
-    price: "₹999",
+    price: "â‚¹999",
     rating: "0.0",
     badge: "STAR ARTIST",
   },
@@ -131,7 +130,7 @@ const ARTIST_CONCERT_METADATA = {
     category: "Pop & Romantic Hits",
     location: "Gymkhana Club Grounds, Gurugram",
     date: `${getUpcomingDateDisplay(6)}, 6:30 PM`,
-    price: "₹1,299",
+    price: "â‚¹1,299",
     rating: "0.0",
     badge: "STAR ARTIST",
   },
@@ -140,7 +139,7 @@ const ARTIST_CONCERT_METADATA = {
     category: "Devotional & Chants",
     location: "Brahmkamal Hall - Auditorium, New Delhi",
     date: `${getUpcomingDateDisplay(8)}, 7:00 PM`,
-    price: "₹1,499",
+    price: "â‚¹1,499",
     rating: "0.0",
     badge: "STAR ARTIST",
   },
@@ -149,7 +148,7 @@ const ARTIST_CONCERT_METADATA = {
     category: "Bollywood Symphony",
     location: "Jawaharlal Nehru Stadium, New Delhi",
     date: `${formatIsoOrDisplayDate("2026-12-12")}, 6:30 PM`,
-    price: "₹2,999",
+    price: "â‚¹2,999",
     rating: "0.0",
     badge: "STAR ARTIST",
   },
@@ -243,11 +242,15 @@ const Events = () => {
         };
 
         const categoryMap = new Map();
+
         (Array.isArray(backendCategories) ? backendCategories : []).forEach((cat) => {
           const name = String(cat?.categoryName || cat?.name || "").trim();
-          if (!name || name.toLowerCase() === "events") return;
+          const lowerName = name.toLowerCase();
+
+          if (!name || lowerName === "events" || lowerName.includes("film")) return;
 
           const catLocation = String(cat?.location || "").trim();
+
           if (activeCity) {
             if (catLocation) {
               if (!matchesCityLocation(catLocation, activeCity)) return;
@@ -265,8 +268,10 @@ const Events = () => {
 
           const key = toCategorySlug(name);
           if (!key) return;
+
           const catImage = normalizeEventImageUrl(cat?.categoryImage || cat?.image || "");
           const existing = categoryMap.get(key);
+
           if (!existing) {
             categoryMap.set(key, {
               name,
@@ -277,12 +282,12 @@ const Events = () => {
             existing.image = catImage;
           }
         });
-
         currentEvents.forEach((event) => {
           const name = event.category?.trim();
           if (!name || name.toLowerCase() === "events") return;
           const lowerName = name.toLowerCase();
           if (
+            lowerName.includes("film") ||
             lowerName.includes("dining") ||
             lowerName.includes("restaurant") ||
             lowerName === "stores" ||

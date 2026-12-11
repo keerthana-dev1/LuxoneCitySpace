@@ -241,8 +241,8 @@ const Eventdetail = () => {
 
   const createBookingPayload = () => {
     const subtotal = totalPrice;
-    const taxesAndFees = Math.round(subtotal * 0.09);
-    const finalTotal = subtotal + taxesAndFees;
+    const taxesAndFees = 0;
+    const finalTotal = subtotal;
 
     const eventParsed = parseEventDateTime(event.date);
     const finalBookingDate = eventParsed.datePart || event.date;

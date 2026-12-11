@@ -60,13 +60,28 @@ function PaymentPage() {
     Number(experience?.priceValue) ||
     Number(String(experience?.price || "").replace(/[^0-9]/g, "")) ||
     799;
-  const fallbackSubtotal = Number(experience?.totalPrice) || defaultUnitPrice * defaultQty;
-  const fallbackTaxes = Math.round(fallbackSubtotal * 0.09);
+    const fallbackSubtotal = Number(experience?.totalPrice) || defaultUnitPrice * defaultQty;
 
-  const priceDetails = rawBooking?.priceDetails || {
-    subtotal: fallbackSubtotal,
-    taxesAndFees: fallbackTaxes,
-    total: fallbackSubtotal + fallbackTaxes,
+  const savedPriceDetails = rawBooking?.priceDetails || {};
+
+  const subtotal = Number(
+    savedPriceDetails.subtotal ?? fallbackSubtotal
+  ) || 0;
+
+  const discount = Math.min(
+    subtotal,
+    Math.max(0, Number(savedPriceDetails.discount) || 0)
+  );
+
+  const taxesAndFees = 0;
+  const total = Math.max(0, subtotal - discount);
+
+  const priceDetails = {
+    ...savedPriceDetails,
+    subtotal,
+    discount,
+    taxesAndFees,
+    total,
   };
 
   const guestSummary =

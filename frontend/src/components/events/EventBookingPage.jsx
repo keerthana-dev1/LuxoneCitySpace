@@ -235,8 +235,11 @@ function EventBookingPage() {
   const [selectedDate, setSelectedDate] = useState(schedule.defaultDate);
   const [selectedTime, setSelectedTime] = useState(schedule.defaultTime);
   const [selectedTier, setSelectedTier] = useState(
-    location.state?.selectedTier || savedBooking?.ticketTier?.toLowerCase()?.includes("vip") ? "vip" : "general"
-  );
+   location.state?.selectedTier ||
+    (savedBooking?.ticketTier?.toLowerCase()?.includes("vip")
+      ? "vip"
+      : "general")
+);
   const [quantity, setQuantity] = useState(
     Number(location.state?.ticketQuantity) || Number(savedBooking?.ticketQuantity) || 1
   );
@@ -401,11 +404,20 @@ function EventBookingPage() {
     Number(selectedEvent?.priceValue) ||
     799;
 
-  const ticketCategories = Array.isArray(selectedEvent?.ticketCategories) ? selectedEvent.ticketCategories : [];
+  const ticketCategories = Array.isArray(selectedEvent?.ticketCategories)
+  ? selectedEvent.ticketCategories
+  : [];
+
   const matchedCategory = ticketCategories.length > 0
-    ? ticketCategories.find((tc) => (tc.ticketCategoryId || tc.tier) === selectedTier) || ticketCategories[0]
-    : null;
-  const rawCategoryCapacity = matchedCategory
+  ? ticketCategories.find((tc) => {
+      const selected = String(selectedTier || "").trim().toLowerCase();
+      const categoryId = String(tc.ticketCategoryId || "").trim().toLowerCase();
+      const categoryTier = String(tc.tier || "").trim().toLowerCase();
+
+      return selected === categoryId || selected === categoryTier;
+    }) || ticketCategories[0]
+  : null;
+   const rawCategoryCapacity = matchedCategory
     ? (matchedCategory.availableCapacity != null
         ? Number(matchedCategory.availableCapacity)
         : Number(matchedCategory.capacity))
@@ -445,8 +457,8 @@ function EventBookingPage() {
   }
 
   const taxableAmount = Math.max(0, subtotal - discountAmount);
-  const taxesAndFees = Math.round(taxableAmount * 0.09);
-  const totalAmount = taxableAmount + taxesAndFees;
+  const taxesAndFees = 0;
+  const totalAmount = taxableAmount;
 
   const handleApplyPromo = () => {
     const code = promoCodeInput.trim().toUpperCase();
@@ -1753,7 +1765,7 @@ function EventBookingPage() {
                 )}
 
                 <div className="price-line">
-                  <span>Taxes &amp; Service Fee (9% GST)</span>
+                  <span>Additional Taxes &amp; Fees</span>
                   <strong>₹{taxesAndFees.toLocaleString("en-IN")}</strong>
                 </div>
 

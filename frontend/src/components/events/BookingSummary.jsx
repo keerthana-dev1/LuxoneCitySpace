@@ -81,20 +81,29 @@ function BookingSummary() {
       : null,
   ].filter(Boolean);
 
-  const subtotal = savedPriceDetails.subtotal ?? itemDefinitions.reduce((sum, item) => sum + item.amount, 0);
-  const taxesAndFees = savedPriceDetails.taxesAndFees ?? Math.round(subtotal * 0.09);
-  const total = savedPriceDetails.total ?? subtotal + taxesAndFees;
+    const subtotal = Number(
+    savedPriceDetails.subtotal ?? itemDefinitions.reduce((sum, item) => sum + item.amount, 0)
+  ) || 0;
 
-  const priceDetails = {
+   const discount = Math.min(
+    subtotal,
+    Math.max(0, Number(savedPriceDetails.discount) || 0)
+  );
+
+   const taxesAndFees = 0;
+   const total = Math.max(0, subtotal - discount);
+
+   const priceDetails = {
     items: itemDefinitions,
     subtotal,
+    discount,
     taxesAndFees,
     total,
   };
 
-  const activeStep = steps.find((step) => step.id === currentStep) || steps[3];
+   const activeStep = steps.find((step) => step.id === currentStep) || steps[3];
 
-  const guestSummary =
+   const guestSummary =
     location.state?.guestSummary ||
     savedBooking.guestSummary ||
     [
@@ -105,12 +114,12 @@ function BookingSummary() {
       .filter(Boolean)
       .join(" · ");
 
-  const locationName =
+   const locationName =
     experienceData.location ||
     savedBooking.location ||
     "";
 
-  const handleContinue = () => {
+    const handleContinue = () => {
     const bookingPayload = {
       ...savedBooking,
       experience: {
